@@ -3,7 +3,7 @@
 A fully browser-based **4-deck DJ application** built with vanilla HTML, CSS, and the Web Audio API. No installs, no dependencies, no backend — just open `index.html` and mix.
 
 **Built by [Tanish Sareen](https://github.com/tanishsareen)**
-
+LIVE AT https://tanish-sareen.github.io/Tanish-D.Z-Pro/
 ---
 
 ## ✨ Features
