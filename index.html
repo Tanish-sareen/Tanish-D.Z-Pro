@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tanish DJ Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0a0c;--s1:#111115;--s2:#17171d;
+  --br:rgba(255,255,255,.07);--br2:rgba(255,255,255,.13);
+  --tx:#e8e8ec;--tx2:#6b6b7a;--tx3:#35353f;
+  --a:#00d4ff;--b:#ff2d6e;--c:#00e5a0;--d:#f59e0b;
+  --grn:#22d3a0;--yel:#f59e0b;--red:#ef4444;--pur:#a78bfa;
+  --mono:'DM Mono',monospace;--sans:'Space Grotesk',sans-serif;
+}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);min-height:100vh;overflow-x:hidden;font-size:13px;}
+.app{max-width:1440px;margin:0 auto;padding:0 14px 24px;}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 0 10px;border-bottom:1px solid var(--br);margin-bottom:11px;}
+.logo{font-family:var(--mono);font-size:12px;letter-spacing:.15em;color:var(--tx2);}
+.logo b{color:var(--tx);}
+.hdr-r{display:flex;align-items:center;gap:8px;}
+.hint{font-family:var(--mono);font-size:8px;color:var(--tx3);letter-spacing:.07em;}
+
+.dg{display:grid;grid-template-columns:1fr 1fr 188px 1fr 1fr;gap:9px;margin-bottom:9px;align-items:start;}
+
+.deck{background:var(--s1);border-radius:9px;border:1px solid var(--br);padding:11px;display:flex;flex-direction:column;gap:7px;position:relative;}
+.deck::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:9px 9px 0 0;}
+.da::before{background:var(--a);}
+.db::before{background:var(--b);}
+.dc::before{background:var(--c);}
+.dd::before{background:var(--d);}
+
+.dkhdr{display:flex;align-items:center;justify-content:space-between;}
+.dklbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;font-weight:500;}
+.da .dklbl{color:var(--a);}
+.db .dklbl{color:var(--b);}
+.dc .dklbl{color:var(--c);}
+.dd .dklbl{color:var(--d);}
+.bpmd{font-family:var(--mono);font-size:10px;color:var(--tx2);}
+.bpmd b{color:var(--tx);}
+
+.lz{border:1px dashed var(--br2);border-radius:6px;padding:9px 8px;cursor:pointer;text-align:center;transition:all .15s;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.lz:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.02);}
+.lz.loaded{border-style:solid;}
+.da .lz.loaded{border-color:rgba(0,212,255,.28);}
+.db .lz.loaded{border-color:rgba(255,45,110,.28);}
+.dc .lz.loaded{border-color:rgba(0,229,160,.28);}
+.dd .lz.loaded{border-color:rgba(245,158,11,.28);}
+.li{font-size:15px;}
+.lh{font-family:var(--mono);font-size:9px;color:var(--tx3);letter-spacing:.09em;}
+.tn{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;}
+.td{font-family:var(--mono);font-size:9px;color:var(--tx2);}
+
+.ww{position:relative;background:var(--bg);border-radius:5px;overflow:hidden;cursor:pointer;height:50px;}
+canvas.wf{display:block;width:100%;height:50px;}
+.ph{position:absolute;top:0;bottom:0;width:1px;background:#fff;opacity:.55;pointer-events:none;}
+.trow2{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--tx2);padding:1px 1px;}
+.trow2 .cur{color:var(--tx);}
+
+.bdrow{display:flex;gap:2px;}
+.bd{flex:1;height:4px;border-radius:1px;background:var(--s2);transition:background .05s;}
+.bd.on{background:var(--yel);}
+.bd.b1.on{background:var(--a);}
+.db .bd.b1.on{background:var(--b);}
+.dc .bd.b1.on{background:var(--c);}
+.dd .bd.b1.on{background:var(--d);}
+
+.tport{display:flex;gap:4px;align-items:center;}
+.bplay{flex:1;height:36px;border:none;border-radius:6px;cursor:pointer;font-size:15px;transition:all .1s;}
+.da .bplay{background:rgba(0,212,255,.14);color:var(--a);border:1px solid rgba(0,212,255,.28);}
+.db .bplay{background:rgba(255,45,110,.14);color:var(--b);border:1px solid rgba(255,45,110,.28);}
+.dc .bplay{background:rgba(0,229,160,.14);color:var(--c);border:1px solid rgba(0,229,160,.28);}
+.dd .bplay{background:rgba(245,158,11,.14);color:var(--d);border:1px solid rgba(245,158,11,.28);}
+.bplay:hover{filter:brightness(1.15);}
+.da .bplay.playing{background:rgba(0,212,255,.3);box-shadow:0 0 10px rgba(0,212,255,.2);}
+.db .bplay.playing{background:rgba(255,45,110,.3);box-shadow:0 0 10px rgba(255,45,110,.2);}
+.dc .bplay.playing{background:rgba(0,229,160,.3);box-shadow:0 0 10px rgba(0,229,160,.2);}
+.dd .bplay.playing{background:rgba(245,158,11,.3);box-shadow:0 0 10px rgba(245,158,11,.2);}
+.bcue{height:36px;padding:0 9px;border-radius:6px;border:1px solid rgba(245,158,11,.28);background:rgba(245,158,11,.07);color:var(--yel);font-family:var(--mono);font-size:9px;cursor:pointer;transition:all .1s;}
+.bcue:hover{background:rgba(245,158,11,.16);}
+.bcue.lit{background:rgba(245,158,11,.28);}
+.bsync{height:36px;padding:0 8px;border-radius:6px;border:1px solid rgba(34,211,160,.28);background:transparent;color:var(--grn);font-family:var(--mono);font-size:9px;cursor:pointer;transition:all .1s;}
+.bsync:hover{background:rgba(34,211,160,.1);}
+.bsync.synced{background:rgba(34,211,160,.2);}
+
+.vr{display:flex;align-items:center;gap:6px;}
+.vlbl{font-family:var(--mono);font-size:9px;color:var(--tx2);width:22px;flex-shrink:0;}
+.vval{font-family:var(--mono);font-size:9px;width:28px;text-align:right;flex-shrink:0;}
+.da .vval{color:var(--a);}
+.db .vval{color:var(--b);}
+.dc .vval{color:var(--c);}
+.dd .vval{color:var(--d);}
+
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;outline:none;cursor:pointer;}
+input[type=range].h{width:100%;height:4px;}
+input[type=range].h::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--s2);}
+input[type=range].h::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;margin-top:-5px;}
+.da input.h::-webkit-slider-thumb{background:var(--a);}
+.db input.h::-webkit-slider-thumb{background:var(--b);}
+.dc input.h::-webkit-slider-thumb{background:var(--c);}
+.dd input.h::-webkit-slider-thumb{background:var(--d);}
+
+.eqr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;}
+.eqb{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.eqlbl{font-family:var(--mono);font-size:8px;color:var(--tx3);letter-spacing:.09em;}
+.eqv{font-family:var(--mono);font-size:8px;color:var(--tx2);}
+input[type=range].v{writing-mode:vertical-lr;direction:rtl;height:48px;width:13px;}
+input[type=range].v::-webkit-slider-runnable-track{width:4px;border-radius:2px;background:var(--s2);}
+input[type=range].v::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;margin-left:-5px;}
+.da input.v::-webkit-slider-thumb{background:var(--a);}
+.db input.v::-webkit-slider-thumb{background:var(--b);}
+.dc input.v::-webkit-slider-thumb{background:var(--c);}
+.dd input.v::-webkit-slider-thumb{background:var(--d);}
+
+.pr{display:flex;align-items:center;gap:4px;}
+.ps{font-family:var(--mono);font-size:9px;color:var(--tx3);}
+.pval{font-family:var(--mono);font-size:9px;color:var(--tx2);width:34px;text-align:right;}
+
+.hclbl{font-family:var(--mono);font-size:8px;color:var(--tx3);letter-spacing:.1em;}
+.hcg{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;}
+.hcb{height:22px;border:1px solid var(--br);border-radius:4px;background:var(--s2);color:var(--tx3);font-family:var(--mono);font-size:8px;cursor:pointer;transition:all .1s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;}
+.hcb.set{color:#000;font-weight:600;}
+.hcb:not(.set):hover{border-color:var(--br2);color:var(--tx);}
+
+.llbl{font-family:var(--mono);font-size:8px;color:var(--tx3);letter-spacing:.1em;}
+.lrow{display:flex;gap:3px;flex-wrap:wrap;}
+.lbtn{height:21px;padding:0 6px;border:1px solid var(--br);border-radius:4px;background:var(--s2);color:var(--tx2);font-family:var(--mono);font-size:8px;cursor:pointer;transition:all .1s;}
+.lbtn:hover{border-color:var(--br2);color:var(--tx);}
+.lbtn.active{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.4);color:var(--pur);}
+.lbtn.io{border-color:rgba(245,158,11,.28);color:var(--yel);}
+.lbtn.io:hover{background:rgba(245,158,11,.1);}
+
+/* MIXER */
+.mixer{background:var(--s1);border-radius:9px;border:1px solid var(--br);padding:11px 10px;display:flex;flex-direction:column;gap:11px;}
+.mxtit{font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:var(--tx3);text-align:center;}
+.mxs{display:flex;flex-direction:column;gap:5px;}
+.mxlbl{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--tx3);text-align:center;}
+.vu{display:flex;justify-content:center;gap:3px;height:38px;}
+.vuc{width:10px;background:var(--bg);border-radius:2px;overflow:hidden;position:relative;}
+.vuf{position:absolute;bottom:0;left:0;right:0;border-radius:2px;background:linear-gradient(0deg,var(--grn),var(--yel) 70%,var(--red));transition:height .05s;}
+
+.cflbls{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;}
+.cfsnaps{display:flex;gap:3px;margin-top:4px;}
+.cfsnap{flex:1;height:19px;border:1px solid var(--br);border-radius:3px;background:var(--s2);color:var(--tx2);font-family:var(--mono);font-size:8px;cursor:pointer;transition:all .1s;}
+.cfsnap:hover{border-color:var(--br2);color:var(--tx);}
+input.cf{width:100%;}
+input.cf::-webkit-slider-runnable-track{height:8px;border-radius:4px;}
+input.cf::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:3px;background:var(--tx);margin-top:-5px;box-shadow:0 1px 4px rgba(0,0,0,.5);}
+#cfAB::-webkit-slider-runnable-track{background:linear-gradient(90deg,rgba(0,212,255,.28),var(--s2),rgba(255,45,110,.28));}
+#cfCD::-webkit-slider-runnable-track{background:linear-gradient(90deg,rgba(0,229,160,.28),var(--s2),rgba(245,158,11,.28));}
+
+input.mvol::-webkit-slider-runnable-track{height:5px;background:var(--s2);border-radius:2px;}
+input.mvol::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--yel);margin-top:-4px;box-shadow:0 0 5px rgba(245,158,11,.4);}
+.mvval{font-family:var(--mono);font-size:10px;color:var(--yel);text-align:center;}
+.mbpm{font-family:var(--mono);font-size:20px;color:var(--tx);text-align:center;}
+
+.btap{width:100%;height:26px;border:1px solid rgba(245,158,11,.28);border-radius:5px;background:transparent;color:var(--yel);font-family:var(--mono);font-size:9px;cursor:pointer;transition:all .1s;}
+.btap:active{background:rgba(245,158,11,.18);transform:scale(.97);}
+.bsall{width:100%;height:26px;border:1px solid rgba(34,211,160,.28);border-radius:5px;background:transparent;color:var(--grn);font-family:var(--mono);font-size:9px;cursor:pointer;margin-top:3px;transition:all .1s;}
+.bsall:hover{background:rgba(34,211,160,.1);}
+
+/* LIBRARY */
+.lib{background:var(--s1);border-radius:9px;border:1px solid var(--br);padding:11px;}
+.libhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.libtit{font-family:var(--mono);font-size:9px;letter-spacing:.13em;color:var(--tx2);}
+.libacts{display:flex;gap:4px;}
+.libbtn{height:23px;padding:0 9px;border:1px solid var(--br2);border-radius:4px;background:transparent;color:var(--tx2);font-family:var(--mono);font-size:8px;cursor:pointer;transition:all .1s;}
+.libbtn:hover{color:var(--tx);border-color:rgba(255,255,255,.2);}
+.libbtn.add{color:var(--a);border-color:rgba(0,212,255,.28);}
+.libbtn.add:hover{background:rgba(0,212,255,.08);}
+.srch{width:100%;background:var(--bg);border:1px solid var(--br);border-radius:5px;padding:6px 10px;color:var(--tx);font-family:var(--sans);font-size:12px;outline:none;margin-bottom:6px;}
+.srch:focus{border-color:var(--br2);}
+.srch::placeholder{color:var(--tx3);}
+.tlist{max-height:130px;overflow-y:auto;}
+.tlist::-webkit-scrollbar{width:2px;}
+.tlist::-webkit-scrollbar-thumb{background:var(--br2);border-radius:2px;}
+.trow{display:flex;align-items:center;gap:7px;padding:5px 5px;border-radius:5px;transition:background .1s;}
+.trow:hover{background:rgba(255,255,255,.03);}
+.tnum{font-family:var(--mono);font-size:9px;color:var(--tx3);width:15px;flex-shrink:0;}
+.tname{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tbpm{font-family:var(--mono);font-size:9px;color:var(--yel);width:30px;text-align:right;flex-shrink:0;}
+.tlbs{display:flex;gap:2px;flex-shrink:0;}
+.tlb{height:17px;padding:0 5px;border-radius:3px;font-family:var(--mono);font-size:7px;cursor:pointer;transition:all .1s;border:none;}
+.tlb.a{background:rgba(0,212,255,.1);color:var(--a);}
+.tlb.a:hover{background:rgba(0,212,255,.22);}
+.tlb.b{background:rgba(255,45,110,.1);color:var(--b);}
+.tlb.b:hover{background:rgba(255,45,110,.22);}
+.tlb.c{background:rgba(0,229,160,.1);color:var(--c);}
+.tlb.c:hover{background:rgba(0,229,160,.22);}
+.tlb.d{background:rgba(245,158,11,.1);color:var(--d);}
+.tlb.d:hover{background:rgba(245,158,11,.22);}
+.dzone{border:1px dashed var(--br);border-radius:6px;padding:11px;text-align:center;cursor:pointer;margin-top:6px;transition:all .15s;}
+.dzone:hover,.dzone.over{border-color:var(--br2);background:rgba(255,255,255,.02);}
+.dzone p{font-family:var(--mono);font-size:9px;color:var(--tx3);letter-spacing:.09em;}
+
+.notif{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-4px);background:var(--s2);border:1px solid var(--br2);border-radius:6px;padding:7px 16px;font-family:var(--mono);font-size:10px;letter-spacing:.09em;color:var(--tx);z-index:9999;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;}
+.notif.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.brec{height:22px;padding:0 10px;border:1px solid rgba(239,68,68,.28);border-radius:4px;background:transparent;color:var(--red);font-family:var(--mono);font-size:9px;cursor:pointer;transition:all .2s;}
+.brec.on{background:rgba(239,68,68,.14);animation:blink 1s steps(1) infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.rectm{font-family:var(--mono);font-size:9px;color:var(--red);}
+</style>
+</head>
+<body>
+<div class="notif" id="notif"></div>
+<input type="file" id="fA" accept="audio/*" style="display:none">
+<input type="file" id="fB" accept="audio/*" style="display:none">
+<input type="file" id="fC" accept="audio/*" style="display:none">
+<input type="file" id="fD" accept="audio/*" style="display:none">
+<input type="file" id="fLib" accept="audio/*" multiple style="display:none">
+
+<div class="app">
+  <div class="hdr">
+    <div class="logo"><b>TANISH</b> DJ PRO · 4-DECK</div>
+    <div class="hdr-r">
+      <span class="hint">A/S/C/D=play · Q/W/E/R=cue · ←/→=crossfade AB · 1-8=hot cues</span>
+      <button class="btap" id="tapBtn" onclick="tapBpm()" style="height:22px;padding:0 10px;width:auto;">TAP BPM</button>
+      <button class="brec" id="recBtn" onclick="toggleRec()">⬤ REC</button>
+      <span class="rectm" id="recTime"></span>
+    </div>
+  </div>
+
+  <div class="dg">
+
+    <!-- DECK A -->
+    <div class="deck da">
+      <div class="dkhdr"><span class="dklbl">DECK A</span><span class="bpmd"><b id="bpmA">--</b> bpm</span></div>
+      <div class="lz" id="lzA" onclick="document.getElementById('fA').click()">
+        <div class="li">⊕</div><div class="lh">CLICK OR DROP</div>
+        <div class="tn" id="tnA" style="display:none"></div>
+        <div class="td" id="tdA" style="display:none"></div>
+      </div>
+      <div class="ww" id="wwA" onclick="seekDeck('A',event)"><canvas class="wf" id="wfA" height="50"></canvas><div class="ph" id="phA" style="left:0%"></div></div>
+      <div class="trow2"><span class="cur" id="tcA">0:00</span><span id="trA">-0:00</span></div>
+      <div class="bdrow" id="beatA"></div>
+      <div class="tport">
+        <button class="bplay" id="pbA" onclick="togglePlay('A')">▶</button>
+        <button class="bcue" id="cbA" onclick="pressCue('A')">CUE</button>
+        <button class="bsync" id="syA" onclick="syncDeck('A')">SYNC</button>
+      </div>
+      <div class="vr"><span class="vlbl">VOL</span><input type="range" class="h" id="volA" min="0" max="1.5" step="0.01" value="1" oninput="setVol('A',this.value)"><span class="vval" id="vvA">100%</span></div>
+      <div class="eqr">
+        <div class="eqb"><span class="eqlbl">HI</span><input type="range" class="v" id="hiA" min="0" max="2" step="0.01" value="1" oninput="setEQ('A','hi',this.value)"><span class="eqv" id="hiAv">0</span></div>
+        <div class="eqb"><span class="eqlbl">MID</span><input type="range" class="v" id="midA" min="0" max="2" step="0.01" value="1" oninput="setEQ('A','mid',this.value)"><span class="eqv" id="midAv">0</span></div>
+        <div class="eqb"><span class="eqlbl">LO</span><input type="range" class="v" id="loA" min="0" max="2" step="0.01" value="1" oninput="setEQ('A','lo',this.value)"><span class="eqv" id="loAv">0</span></div>
+      </div>
+      <div class="pr"><span class="ps">-</span><input type="range" class="h" id="pitA" min="-8" max="8" step="0.1" value="0" oninput="setPitch('A',this.value)" style="flex:1"><span class="ps">+</span><span class="pval" id="pvA">0%</span></div>
+      <div class="hclbl">HOT CUES <span style="color:var(--tx3);font-size:7px">right-click=del</span></div>
+      <div class="hcg" id="hcA"></div>
+      <div class="llbl">LOOP</div>
+      <div class="lrow">
+        <button class="lbtn io" onclick="loopIn('A')">IN</button>
+        <button class="lbtn io" onclick="loopOut('A')">OUT</button>
+        <button class="lbtn" id="lbA" onclick="toggleLoop('A')">LOOP</button>
+        <button class="lbtn" onclick="autoLoop('A',.5)">½</button>
+        <button class="lbtn" onclick="autoLoop('A',1)">1</button>
+        <button class="lbtn" onclick="autoLoop('A',2)">2</button>
+        <button class="lbtn" onclick="autoLoop('A',4)">4</button>
+      </div>
+    </div>
+
+    <!-- DECK B -->
+    <div class="deck db">
+      <div class="dkhdr"><span class="dklbl">DECK B</span><span class="bpmd"><b id="bpmB">--</b> bpm</span></div>
+      <div class="lz" id="lzB" onclick="document.getElementById('fB').click()">
+        <div class="li">⊕</div><div class="lh">CLICK OR DROP</div>
+        <div class="tn" id="tnB" style="display:none"></div>
+        <div class="td" id="tdB" style="display:none"></div>
+      </div>
+      <div class="ww" id="wwB" onclick="seekDeck('B',event)"><canvas class="wf" id="wfB" height="50"></canvas><div class="ph" id="phB" style="left:0%"></div></div>
+      <div class="trow2"><span class="cur" id="tcB">0:00</span><span id="trB">-0:00</span></div>
+      <div class="bdrow" id="beatB"></div>
+      <div class="tport">
+        <button class="bplay" id="pbB" onclick="togglePlay('B')">▶</button>
+        <button class="bcue" id="cbB" onclick="pressCue('B')">CUE</button>
+        <button class="bsync" id="syB" onclick="syncDeck('B')">SYNC</button>
+      </div>
+      <div class="vr"><span class="vlbl">VOL</span><input type="range" class="h" id="volB" min="0" max="1.5" step="0.01" value="1" oninput="setVol('B',this.value)"><span class="vval" id="vvB">100%</span></div>
+      <div class="eqr">
+        <div class="eqb"><span class="eqlbl">HI</span><input type="range" class="v" id="hiB" min="0" max="2" step="0.01" value="1" oninput="setEQ('B','hi',this.value)"><span class="eqv" id="hiBv">0</span></div>
+        <div class="eqb"><span class="eqlbl">MID</span><input type="range" class="v" id="midB" min="0" max="2" step="0.01" value="1" oninput="setEQ('B','mid',this.value)"><span class="eqv" id="midBv">0</span></div>
+        <div class="eqb"><span class="eqlbl">LO</span><input type="range" class="v" id="loB" min="0" max="2" step="0.01" value="1" oninput="setEQ('B','lo',this.value)"><span class="eqv" id="loBv">0</span></div>
+      </div>
+      <div class="pr"><span class="ps">-</span><input type="range" class="h" id="pitB" min="-8" max="8" step="0.1" value="0" oninput="setPitch('B',this.value)" style="flex:1"><span class="ps">+</span><span class="pval" id="pvB">0%</span></div>
+      <div class="hclbl">HOT CUES</div>
+      <div class="hcg" id="hcB"></div>
+      <div class="llbl">LOOP</div>
+      <div class="lrow">
+        <button class="lbtn io" onclick="loopIn('B')">IN</button>
+        <button class="lbtn io" onclick="loopOut('B')">OUT</button>
+        <button class="lbtn" id="lbB" onclick="toggleLoop('B')">LOOP</button>
+        <button class="lbtn" onclick="autoLoop('B',.5)">½</button>
+        <button class="lbtn" onclick="autoLoop('B',1)">1</button>
+        <button class="lbtn" onclick="autoLoop('B',2)">2</button>
+        <button class="lbtn" onclick="autoLoop('B',4)">4</button>
+      </div>
+    </div>
+
+    <!-- MIXER -->
+    <div class="mixer">
+      <div class="mxtit">MIXER</div>
+      <div class="mxs">
+        <div class="mxlbl">MASTER OUT</div>
+        <div class="vu"><div class="vuc"><div class="vuf" id="vuL" style="height:0%"></div></div><div class="vuc"><div class="vuf" id="vuR" style="height:0%"></div></div></div>
+        <div style="font-family:var(--mono);font-size:8px;color:var(--tx3);text-align:center" id="peakDisp">-∞ dB</div>
+      </div>
+      <div class="mxs">
+        <div class="mxlbl">MASTER VOL</div>
+        <input type="range" class="h mvol" id="masterVol" min="0" max="1.5" step="0.01" value="1" oninput="setMasterVol(this.value)">
+        <div class="mvval" id="mvVal">100%</div>
+      </div>
+      <div class="mxs">
+        <div class="mxlbl">A ↔ B</div>
+        <div class="cflbls"><span style="color:var(--a)">A</span><span style="color:var(--b)">B</span></div>
+        <input type="range" class="h cf" id="cfAB" min="0" max="1" step="0.01" value="0.5" oninput="setCF('AB',this.value)">
+        <div class="cfsnaps">
+          <button class="cfsnap" onclick="snapCF('AB',0)">◀A</button>
+          <button class="cfsnap" onclick="snapCF('AB',.5)">MID</button>
+          <button class="cfsnap" onclick="snapCF('AB',1)">B▶</button>
+        </div>
+      </div>
+      <div class="mxs">
+        <div class="mxlbl">C ↔ D</div>
+        <div class="cflbls"><span style="color:var(--c)">C</span><span style="color:var(--d)">D</span></div>
+        <input type="range" class="h cf" id="cfCD" min="0" max="1" step="0.01" value="0.5" oninput="setCF('CD',this.value)">
+        <div class="cfsnaps">
+          <button class="cfsnap" onclick="snapCF('CD',0)">◀C</button>
+          <button class="cfsnap" onclick="snapCF('CD',.5)">MID</button>
+          <button class="cfsnap" onclick="snapCF('CD',1)">D▶</button>
+        </div>
+      </div>
+      <div class="mxs">
+        <div class="mxlbl">BPM</div>
+        <div class="mbpm" id="masterBpmBig">128.0</div>
+        <button class="btap" onclick="tapBpm()">⏱ TAP</button>
+        <button class="bsall" onclick="syncAll()">SYNC ALL DECKS</button>
+      </div>
+    </div>
+
+    <!-- DECK C -->
+    <div class="deck dc">
+      <div class="dkhdr"><span class="dklbl">DECK C</span><span class="bpmd"><b id="bpmC">--</b> bpm</span></div>
+      <div class="lz" id="lzC" onclick="document.getElementById('fC').click()">
+        <div class="li">⊕</div><div class="lh">CLICK OR DROP</div>
+        <div class="tn" id="tnC" style="display:none"></div>
+        <div class="td" id="tdC" style="display:none"></div>
+      </div>
+      <div class="ww" id="wwC" onclick="seekDeck('C',event)"><canvas class="wf" id="wfC" height="50"></canvas><div class="ph" id="phC" style="left:0%"></div></div>
+      <div class="trow2"><span class="cur" id="tcC">0:00</span><span id="trC">-0:00</span></div>
+      <div class="bdrow" id="beatC"></div>
+      <div class="tport">
+        <button class="bplay" id="pbC" onclick="togglePlay('C')">▶</button>
+        <button class="bcue" id="cbC" onclick="pressCue('C')">CUE</button>
+        <button class="bsync" id="syC" onclick="syncDeck('C')">SYNC</button>
+      </div>
+      <div class="vr"><span class="vlbl">VOL</span><input type="range" class="h" id="volC" min="0" max="1.5" step="0.01" value="1" oninput="setVol('C',this.value)"><span class="vval" id="vvC">100%</span></div>
+      <div class="eqr">
+        <div class="eqb"><span class="eqlbl">HI</span><input type="range" class="v" id="hiC" min="0" max="2" step="0.01" value="1" oninput="setEQ('C','hi',this.value)"><span class="eqv" id="hiCv">0</span></div>
+        <div class="eqb"><span class="eqlbl">MID</span><input type="range" class="v" id="midC" min="0" max="2" step="0.01" value="1" oninput="setEQ('C','mid',this.value)"><span class="eqv" id="midCv">0</span></div>
+        <div class="eqb"><span class="eqlbl">LO</span><input type="range" class="v" id="loC" min="0" max="2" step="0.01" value="1" oninput="setEQ('C','lo',this.value)"><span class="eqv" id="loCv">0</span></div>
+      </div>
+      <div class="pr"><span class="ps">-</span><input type="range" class="h" id="pitC" min="-8" max="8" step="0.1" value="0" oninput="setPitch('C',this.value)" style="flex:1"><span class="ps">+</span><span class="pval" id="pvC">0%</span></div>
+      <div class="hclbl">HOT CUES</div>
+      <div class="hcg" id="hcC"></div>
+      <div class="llbl">LOOP</div>
+      <div class="lrow">
+        <button class="lbtn io" onclick="loopIn('C')">IN</button>
+        <button class="lbtn io" onclick="loopOut('C')">OUT</button>
+        <button class="lbtn" id="lbC" onclick="toggleLoop('C')">LOOP</button>
+        <button class="lbtn" onclick="autoLoop('C',.5)">½</button>
+        <button class="lbtn" onclick="autoLoop('C',1)">1</button>
+        <button class="lbtn" onclick="autoLoop('C',2)">2</button>
+        <button class="lbtn" onclick="autoLoop('C',4)">4</button>
+      </div>
+    </div>
+
+    <!-- DECK D -->
+    <div class="deck dd">
+      <div class="dkhdr"><span class="dklbl">DECK D</span><span class="bpmd"><b id="bpmD">--</b> bpm</span></div>
+      <div class="lz" id="lzD" onclick="document.getElementById('fD').click()">
+        <div class="li">⊕</div><div class="lh">CLICK OR DROP</div>
+        <div class="tn" id="tnD" style="display:none"></div>
+        <div class="td" id="tdD" style="display:none"></div>
+      </div>
+      <div class="ww" id="wwD" onclick="seekDeck('D',event)"><canvas class="wf" id="wfD" height="50"></canvas><div class="ph" id="phD" style="left:0%"></div></div>
+      <div class="trow2"><span class="cur" id="tcD">0:00</span><span id="trD">-0:00</span></div>
+      <div class="bdrow" id="beatD"></div>
+      <div class="tport">
+        <button class="bplay" id="pbD" onclick="togglePlay('D')">▶</button>
+        <button class="bcue" id="cbD" onclick="pressCue('D')">CUE</button>
+        <button class="bsync" id="syD" onclick="syncDeck('D')">SYNC</button>
+      </div>
+      <div class="vr"><span class="vlbl">VOL</span><input type="range" class="h" id="volD" min="0" max="1.5" step="0.01" value="1" oninput="setVol('D',this.value)"><span class="vval" id="vvD">100%</span></div>
+      <div class="eqr">
+        <div class="eqb"><span class="eqlbl">HI</span><input type="range" class="v" id="hiD" min="0" max="2" step="0.01" value="1" oninput="setEQ('D','hi',this.value)"><span class="eqv" id="hiDv">0</span></div>
+        <div class="eqb"><span class="eqlbl">MID</span><input type="range" class="v" id="midD" min="0" max="2" step="0.01" value="1" oninput="setEQ('D','mid',this.value)"><span class="eqv" id="midDv">0</span></div>
+        <div class="eqb"><span class="eqlbl">LO</span><input type="range" class="v" id="loD" min="0" max="2" step="0.01" value="1" oninput="setEQ('D','lo',this.value)"><span class="eqv" id="loDv">0</span></div>
+      </div>
+      <div class="pr"><span class="ps">-</span><input type="range" class="h" id="pitD" min="-8" max="8" step="0.1" value="0" oninput="setPitch('D',this.value)" style="flex:1"><span class="ps">+</span><span class="pval" id="pvD">0%</span></div>
+      <div class="hclbl">HOT CUES</div>
+      <div class="hcg" id="hcD"></div>
+      <div class="llbl">LOOP</div>
+      <div class="lrow">
+        <button class="lbtn io" onclick="loopIn('D')">IN</button>
+        <button class="lbtn io" onclick="loopOut('D')">OUT</button>
+        <button class="lbtn" id="lbD" onclick="toggleLoop('D')">LOOP</button>
+        <button class="lbtn" onclick="autoLoop('D',.5)">½</button>
+        <button class="lbtn" onclick="autoLoop('D',1)">1</button>
+        <button class="lbtn" onclick="autoLoop('D',2)">2</button>
+        <button class="lbtn" onclick="autoLoop('D',4)">4</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LIBRARY -->
+  <div class="lib">
+    <div class="libhdr">
+      <span class="libtit">LIBRARY</span>
+      <div class="libacts">
+        <button class="libbtn" onclick="sortLib('bpm')">SORT BPM</button>
+        <button class="libbtn" onclick="sortLib('name')">SORT A–Z</button>
+        <button class="libbtn add" onclick="document.getElementById('fLib').click()">+ ADD TRACKS</button>
+      </div>
+    </div>
+    <input class="srch" id="srchInp" placeholder="Search tracks…" oninput="filterLib(this.value)">
+    <div class="tlist" id="tList"><div style="text-align:center;color:var(--tx3);font-family:var(--mono);font-size:9px;padding:14px;letter-spacing:.09em">LOAD FROM DECK BUTTONS OR DROP FILES BELOW</div></div>
+    <div class="dzone" id="dzone">
+      <p>⊕ DRAG & DROP AUDIO FILES HERE</p>
+      <p style="margin-top:3px;font-size:8px">MP3 · WAV · FLAC · AAC · OGG</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// TANISH DJ PRO v2 — by Tanish Sareen
+const AC=window.AudioContext||window.webkitAudioContext;
+let ctx=null;
+const N={};['A','B','C','D'].forEach(dk=>{N[dk]={gain:null,hi:null,mid:null,lo:null,source:null};});
+let masterGain=null,masterAnalyser=null;
+const D={};['A','B','C','D'].forEach(dk=>{D[dk]={buffer:null,playing:false,startedAt:0,pausedAt:0,duration:0,bpm:128,vol:1,pitch:0,cuePoint:0,hotCues:{},loopStart:null,loopEnd:null,looping:false};});
+let masterVol=1,cfAB=.5,cfCD=.5,masterBpm=128,tapTimes=[];
+let library=[],filteredLib=[];
+let recording=false,mediaRec=null,recChunks=[],recStart=0;
+const DCOL={A:'#00d4ff',B:'#ff2d6e',C:'#00e5a0',D:'#f59e0b'};
+const HCC=['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#a855f7','#ec4899','#e2e8f0'];
+
+function initAudio(){
+  if(ctx){if(ctx.state==='suspended')ctx.resume();return;}
+  ctx=new AC();
+  masterGain=ctx.createGain();masterGain.gain.value=masterVol;
+  masterAnalyser=ctx.createAnalyser();masterAnalyser.fftSize=1024;
+  masterGain.connect(masterAnalyser);masterAnalyser.connect(ctx.destination);
+  ['A','B','C','D'].forEach(dk=>{
+    const n=N[dk];
+    n.gain=ctx.createGain();n.gain.gain.value=D[dk].vol;
+    n.hi=ctx.createBiquadFilter();n.hi.type='highshelf';n.hi.frequency.value=8000;n.hi.gain.value=0;
+    n.mid=ctx.createBiquadFilter();n.mid.type='peaking';n.mid.frequency.value=1000;n.mid.Q.value=.9;n.mid.gain.value=0;
+    n.lo=ctx.createBiquadFilter();n.lo.type='lowshelf';n.lo.frequency.value=250;n.lo.gain.value=0;
+    n.gain.connect(n.hi);n.hi.connect(n.mid);n.mid.connect(n.lo);n.lo.connect(masterGain);
+  });
+}
+
+function estimateBpm(buf){
+  const data=buf.getChannelData(0),sr=buf.sampleRate,hop=Math.floor(sr*.01);
+  let peaks=0,last=-1000;
+  for(let i=0;i<Math.min(data.length,sr*30);i+=hop){
+    let rms=0;for(let j=0;j<hop&&i+j<data.length;j++)rms+=data[i+j]*data[i+j];
+    rms=Math.sqrt(rms/hop);
+    if(rms>.25&&i-last>sr*.28){peaks++;last=i;}
+  }
+  let bpm=(peaks/Math.min(buf.duration,30))*60;
+  while(bpm<70)bpm*=2;while(bpm>180)bpm/=2;
+  return Math.round(bpm*10)/10;
+}
+
+function loadFile(deck,file){
+  if(!file)return;initAudio();
+  const reader=new FileReader();
+  reader.onload=e=>{
+    ctx.decodeAudioData(e.target.result.slice(0),buf=>{
+      const d=D[deck];
+      d.buffer=buf;d.duration=buf.duration;d.pausedAt=0;d.playing=false;
+      d.hotCues={};d.loopStart=null;d.loopEnd=null;d.looping=false;
+      d.trackName=file.name.replace(/\.[^/.]+$/,'');
+      d.bpm=estimateBpm(buf);
+      document.getElementById('bpm'+deck).textContent=d.bpm.toFixed(1);
+      const lz=document.getElementById('lz'+deck);lz.classList.add('loaded');
+      const tn=document.getElementById('tn'+deck);tn.style.display='block';tn.textContent=d.trackName;
+      const td=document.getElementById('td'+deck);td.style.display='block';td.textContent=fmt(buf.duration)+' · '+d.bpm.toFixed(0)+' BPM';
+      drawWaveform(deck,buf);updateTime(deck);updatePlayBtn(deck);
+      document.getElementById('lb'+deck).classList.remove('active');
+      buildHotCues(deck);
+      if(!library.find(t=>t.name===d.trackName)){library.push({name:d.trackName,bpm:d.bpm,file});filteredLib=[...library];renderLib();}
+      stopDeck(deck);
+      notify('LOADED → DECK '+deck+': '+d.trackName);
+    },()=>notify('DECODE ERROR'));
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function loadLibFiles(files){
+  Array.from(files).forEach(f=>{
+    initAudio();
+    const r=new FileReader();
+    r.onload=e=>{ctx.decodeAudioData(e.target.result.slice(0),buf=>{
+      const name=f.name.replace(/\.[^/.]+$/,'');
+      if(!library.find(t=>t.name===name)){library.push({name,bpm:estimateBpm(buf),file:f});filteredLib=[...library];renderLib();}
+    },()=>{});};
+    r.readAsArrayBuffer(f);
+  });
+}
+
+function drawWaveform(deck,buf){
+  const cv=document.getElementById('wf'+deck),wrap=document.getElementById('ww'+deck);
+  const W=wrap.offsetWidth||300,H=50;cv.width=W;cv.height=H;
+  const gc=cv.getContext('2d'),data=buf.getChannelData(0),step=Math.ceil(data.length/W);
+  gc.fillStyle='#0a0a0c';gc.fillRect(0,0,W,H);
+  gc.strokeStyle='rgba(255,255,255,.04)';gc.beginPath();gc.moveTo(0,H/2);gc.lineTo(W,H/2);gc.stroke();
+  const col=DCOL[deck];
+  for(let x=0;x<W;x++){
+    let max=0;for(let j=0;j<step;j++){const v=Math.abs(data[x*step+j]||0);if(v>max)max=v;}
+    const h=max*H*.9;gc.fillStyle=max>.6?col:col+'66';gc.fillRect(x,H/2-h/2,1,h);
+  }
+}
+
+function getPos(deck){if(!D[deck].playing)return D[deck].pausedAt;return ctx.currentTime-D[deck].startedAt+D[deck].pausedAt;}
+
+function startDeck(deck,offset){
+  initAudio();const d=D[deck],n=N[deck];if(!d.buffer)return;
+  if(n.source){try{n.source.stop();}catch(e){}n.source=null;}
+  const src=ctx.createBufferSource();src.buffer=d.buffer;
+  src.playbackRate.value=1+d.pitch/100;src.connect(n.gain);
+  const at=Math.max(0,Math.min(offset,d.duration-.01));
+  src.start(0,at);
+  src.onended=()=>{if(D[deck].playing&&!D[deck].looping){D[deck].playing=false;D[deck].pausedAt=0;updatePlayBtn(deck);notify('DECK '+deck+' — END');}};
+  n.source=src;d.startedAt=ctx.currentTime-at;d.pausedAt=at;d.playing=true;updatePlayBtn(deck);
+}
+
+function stopDeck(deck){
+  const n=N[deck];if(n.source){try{n.source.stop();}catch(e){}n.source=null;}
+  D[deck].pausedAt=getPos(deck);D[deck].playing=false;updatePlayBtn(deck);
+}
+
+function togglePlay(deck){
+  initAudio();if(!D[deck].buffer){notify('LOAD A TRACK ON DECK '+deck);return;}
+  if(D[deck].playing)stopDeck(deck);else startDeck(deck,D[deck].pausedAt);
+}
+
+function updatePlayBtn(deck){
+  const btn=document.getElementById('pb'+deck);
+  btn.textContent=D[deck].playing?'⏸':'▶';btn.classList.toggle('playing',D[deck].playing);
+}
+
+function pressCue(deck){
+  initAudio();const d=D[deck];if(!d.buffer)return;
+  const btn=document.getElementById('cb'+deck);
+  if(d.playing){d.cuePoint=getPos(deck);btn.classList.add('lit');setTimeout(()=>btn.classList.remove('lit'),280);notify('CUE @ '+fmt(d.cuePoint));}
+  else{d.pausedAt=d.cuePoint;updateTime(deck);}
+}
+
+function applyGain(deck){
+  if(!N[deck].gain)return;
+  let cf=1;
+  if(deck==='A')cf=cfAB<=.5?1:1-(cfAB-.5)*2;
+  else if(deck==='B')cf=cfAB>=.5?1:cfAB*2;
+  else if(deck==='C')cf=cfCD<=.5?1:1-(cfCD-.5)*2;
+  else if(deck==='D')cf=cfCD>=.5?1:cfCD*2;
+  N[deck].gain.gain.value=D[deck].vol*Math.max(0,Math.min(1,cf));
+}
+
+function setVol(deck,val){
+  D[deck].vol=parseFloat(val);document.getElementById('vv'+deck).textContent=Math.round(val*100)+'%';applyGain(deck);
+}
+
+function setMasterVol(val){
+  masterVol=parseFloat(val);if(masterGain)masterGain.gain.value=masterVol;document.getElementById('mvVal').textContent=Math.round(val*100)+'%';
+}
+
+function setCF(which,val){
+  val=parseFloat(val);
+  if(which==='AB'){cfAB=val;applyGain('A');applyGain('B');}
+  else{cfCD=val;applyGain('C');applyGain('D');}
+}
+
+function snapCF(which,val){document.getElementById('cf'+which).value=val;setCF(which,val);}
+
+function setEQ(deck,band,val){
+  const db=(parseFloat(val)-1)*12,n=N[deck];
+  if(n[band])n[band].gain.value=db;
+  document.getElementById(band+deck+'v').textContent=db>.5?'+'+db.toFixed(0):db>-.5?'0':db.toFixed(0);
+}
+
+function setPitch(deck,val){
+  val=parseFloat(val);D[deck].pitch=val;const rate=1+val/100;
+  if(N[deck].source)N[deck].source.playbackRate.value=rate;
+  document.getElementById('pv'+deck).textContent=(val>=0?'+':'')+val.toFixed(1)+'%';
+}
+
+function syncDeck(deck){
+  const p=Math.max(-8,Math.min(8,(masterBpm/(D[deck].bpm||128)-1)*100));
+  D[deck].pitch=p;document.getElementById('pit'+deck).value=p;
+  if(N[deck].source)N[deck].source.playbackRate.value=1+p/100;
+  document.getElementById('pv'+deck).textContent=(p>=0?'+':'')+p.toFixed(1)+'%';
+  const btn=document.getElementById('sy'+deck);btn.classList.add('synced');setTimeout(()=>btn.classList.remove('synced'),1100);
+  notify('DECK '+deck+' → '+masterBpm.toFixed(1)+' BPM');
+}
+
+function syncAll(){['A','B','C','D'].forEach(dk=>{if(D[dk].buffer)syncDeck(dk);});notify('ALL DECKS SYNCED');}
+
+function tapBpm(){
+  const now=performance.now();tapTimes.push(now);if(tapTimes.length>8)tapTimes.shift();
+  if(tapTimes.length>=2){
+    const diffs=[];for(let i=1;i<tapTimes.length;i++)diffs.push(tapTimes[i]-tapTimes[i-1]);
+    masterBpm=Math.round(60000/(diffs.reduce((a,b)=>a+b,0)/diffs.length)*10)/10;
+    document.getElementById('masterBpmBig').textContent=masterBpm.toFixed(1);
+    notify('BPM: '+masterBpm.toFixed(1));
+  }
+}
+
+function buildHotCues(deck){
+  const el=document.getElementById('hc'+deck);el.innerHTML='';
+  for(let i=1;i<=8;i++){
+    const btn=document.createElement('button');btn.className='hcb';
+    const has=D[deck].hotCues[i]!==undefined;
+    btn.textContent=has?fmt(D[deck].hotCues[i]):String(i);
+    if(has){btn.classList.add('set');btn.style.background=HCC[i-1];btn.style.borderColor=HCC[i-1];}
+    btn.onclick=()=>{if(D[deck].hotCues[i]!==undefined)jumpHC(deck,i);else setHC(deck,i);};
+    btn.oncontextmenu=e=>{e.preventDefault();delete D[deck].hotCues[i];buildHotCues(deck);notify('CUE '+i+' DEL');};
+    el.appendChild(btn);
+  }
+}
+
+function setHC(deck,n){D[deck].hotCues[n]=getPos(deck);buildHotCues(deck);notify('CUE '+n+' @ '+fmt(D[deck].hotCues[n]));}
+function jumpHC(deck,n){const pos=D[deck].hotCues[n];if(pos===undefined)return;D[deck].pausedAt=pos;if(D[deck].playing)startDeck(deck,pos);else updateTime(deck);}
+
+function loopIn(deck){D[deck].loopStart=getPos(deck);notify('LOOP IN @ '+fmt(D[deck].loopStart));}
+function loopOut(deck){
+  D[deck].loopEnd=getPos(deck);
+  if(D[deck].loopStart!==null&&D[deck].loopEnd>D[deck].loopStart){
+    D[deck].looping=true;document.getElementById('lb'+deck).classList.add('active');
+    notify('LOOP: '+fmt(D[deck].loopStart)+' → '+fmt(D[deck].loopEnd));
+  }
+}
+function toggleLoop(deck){D[deck].looping=!D[deck].looping;document.getElementById('lb'+deck).classList.toggle('active',D[deck].looping);notify('LOOP '+deck+': '+(D[deck].looping?'ON':'OFF'));}
+function autoLoop(deck,beats){
+  if(!D[deck].buffer)return;
+  D[deck].loopStart=getPos(deck);D[deck].loopEnd=D[deck].loopStart+beats/(D[deck].bpm/60);
+  D[deck].looping=true;document.getElementById('lb'+deck).classList.add('active');
+  notify('LOOP '+deck+': '+beats+' beat'+(beats!==1?'s':''));
+}
+
+function seekDeck(deck,ev){
+  if(!D[deck].buffer)return;
+  const rect=ev.currentTarget.getBoundingClientRect();
+  const pos=Math.max(0,Math.min((ev.clientX-rect.left)/rect.width*D[deck].duration,D[deck].duration-.01));
+  D[deck].pausedAt=pos;if(D[deck].playing)startDeck(deck,pos);else updateTime(deck);
+}
+
+function toggleRec(){
+  if(!recording){
+    initAudio();const dest=ctx.createMediaStreamDestination();masterGain.connect(dest);
+    mediaRec=new MediaRecorder(dest.stream,{mimeType:'audio/webm'});recChunks=[];
+    mediaRec.ondataavailable=e=>{if(e.data.size>0)recChunks.push(e.data);};
+    mediaRec.onstop=()=>{const blob=new Blob(recChunks,{type:'audio/webm'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tanish-mix.webm';a.click();masterGain.disconnect(dest);};
+    mediaRec.start(100);recording=true;recStart=Date.now();
+    document.getElementById('recBtn').classList.add('on');document.getElementById('recBtn').textContent='⬛ STOP';notify('RECORDING…');
+  }else{
+    mediaRec.stop();recording=false;
+    document.getElementById('recBtn').classList.remove('on');document.getElementById('recBtn').textContent='⬤ REC';
+    document.getElementById('recTime').textContent='';notify('MIX SAVED');
+  }
+}
+
+function sortLib(by){filteredLib=[...filteredLib].sort((a,b)=>by==='bpm'?a.bpm-b.bpm:a.name.localeCompare(b.name));renderLib();}
+function filterLib(q){filteredLib=library.filter(t=>t.name.toLowerCase().includes(q.toLowerCase()));renderLib();}
+function renderLib(){
+  const el=document.getElementById('tList');
+  if(!filteredLib.length){el.innerHTML='<div style="text-align:center;color:var(--tx3);font-family:var(--mono);font-size:9px;padding:12px">NO TRACKS</div>';return;}
+  el.innerHTML=filteredLib.map((t,i)=>`<div class="trow"><span class="tnum">${i+1}</span><span class="tname">${t.name}</span><span class="tbpm">${t.bpm.toFixed(0)}</span><div class="tlbs">${['A','B','C','D'].map(dk=>`<button class="tlb ${dk.toLowerCase()}" onclick="loadLibTrack('${dk}',${i})">→${dk}</button>`).join('')}</div></div>`).join('');
+}
+function loadLibTrack(deck,idx){const t=filteredLib[idx];if(t)loadFile(deck,t.file);}
+
+function updateTime(deck){
+  const pos=getPos(deck),dur=D[deck].duration;
+  document.getElementById('tc'+deck).textContent=fmt(pos);
+  document.getElementById('tr'+deck).textContent='-'+fmt(Math.max(0,dur-pos));
+}
+
+function fmt(s){if(!isFinite(s)||s<0)s=0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
+
+let notifTO;
+function notify(msg){const el=document.getElementById('notif');el.textContent=msg;el.classList.add('show');clearTimeout(notifTO);notifTO=setTimeout(()=>el.classList.remove('show'),1800);}
+
+function buildBeats(){
+  ['A','B','C','D'].forEach(dk=>{
+    const el=document.getElementById('beat'+dk);el.innerHTML='';
+    for(let i=0;i<16;i++){const d=document.createElement('div');d.className='bd'+(i%4===0?' b1':'');d.id='bd'+dk+i;el.appendChild(d);}
+  });
+}
+
+function setupDrag(){
+  const dz=document.getElementById('dzone');
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');loadLibFiles(e.dataTransfer.files);});
+  ['A','B','C','D'].forEach(dk=>{
+    const lz=document.getElementById('lz'+dk);
+    lz.addEventListener('dragover',e=>{e.preventDefault();lz.style.borderColor=DCOL[dk];});
+    lz.addEventListener('dragleave',()=>lz.style.borderColor='');
+    lz.addEventListener('drop',e=>{e.preventDefault();lz.style.borderColor='';if(e.dataTransfer.files[0])loadFile(dk,e.dataTransfer.files[0]);});
+  });
+}
+
+document.getElementById('fA').onchange=e=>loadFile('A',e.target.files[0]);
+document.getElementById('fB').onchange=e=>loadFile('B',e.target.files[0]);
+document.getElementById('fC').onchange=e=>loadFile('C',e.target.files[0]);
+document.getElementById('fD').onchange=e=>loadFile('D',e.target.files[0]);
+document.getElementById('fLib').onchange=e=>loadLibFiles(e.target.files);
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.code==='KeyA')togglePlay('A');
+  if(e.code==='KeyS')togglePlay('B');
+  if(e.code==='KeyD')togglePlay('C');
+  if(e.code==='KeyF')togglePlay('D');
+  if(e.code==='KeyQ')pressCue('A');
+  if(e.code==='KeyW')pressCue('B');
+  if(e.code==='KeyE')pressCue('C');
+  if(e.code==='KeyR')pressCue('D');
+  if(e.code==='KeyT')tapBpm();
+  if(e.code==='ArrowLeft'){const cf=document.getElementById('cfAB');cf.value=Math.max(0,parseFloat(cf.value)-.05);setCF('AB',cf.value);}
+  if(e.code==='ArrowRight'){const cf=document.getElementById('cfAB');cf.value=Math.min(1,parseFloat(cf.value)+.05);setCF('AB',cf.value);}
+  const n=parseInt(e.key);
+  if(n>=1&&n<=8)['A','B','C','D'].forEach(dk=>{if(D[dk].playing){if(D[dk].hotCues[n]!==undefined)jumpHC(dk,n);else setHC(dk,n);}});
+});
+
+function mainLoop(){
+  requestAnimationFrame(mainLoop);
+  ['A','B','C','D'].forEach(dk=>{
+    if(!D[dk].buffer)return;
+    const pos=getPos(dk);
+    if(D[dk].looping&&D[dk].loopEnd!==null&&D[dk].loopStart!==null&&D[dk].playing&&pos>=D[dk].loopEnd)
+      startDeck(dk,D[dk].loopStart);
+    updateTime(dk);
+    document.getElementById('ph'+dk).style.left=(Math.min(1,pos/D[dk].duration)*100)+'%';
+  });
+  if(masterAnalyser&&ctx){
+    const data=new Uint8Array(masterAnalyser.frequencyBinCount);
+    masterAnalyser.getByteFrequencyData(data);
+    let sum=0;for(let i=0;i<data.length;i++)sum+=data[i];
+    const level=Math.min(100,(sum/data.length/255)*280);
+    document.getElementById('vuL').style.height=(level+Math.random()*4)+'%';
+    document.getElementById('vuR').style.height=(level+Math.random()*4)+'%';
+    document.getElementById('peakDisp').textContent=(level>0?(20*Math.log10(level/100)).toFixed(1):'-∞')+' dB';
+  }
+  if(ctx){
+    const beat=Math.floor(ctx.currentTime*(masterBpm/60))%16;
+    ['A','B','C','D'].forEach(dk=>{
+      document.querySelectorAll('#beat'+dk+' .bd').forEach(d=>d.classList.remove('on'));
+      const dot=document.getElementById('bd'+dk+beat);if(dot)dot.classList.add('on');
+    });
+  }
+  if(recording){const s=Math.floor((Date.now()-recStart)/1000);document.getElementById('recTime').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+}
+
+['A','B','C','D'].forEach(dk=>buildHotCues(dk));
+buildBeats();setupDrag();filteredLib=[...library];renderLib();
+mainLoop();
+notify('TANISH DJ PRO v2 — DROP TRACKS TO BEGIN 🎧');
+</script>
+</body>
+</html>
